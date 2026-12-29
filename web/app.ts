@@ -22,7 +22,7 @@ box:"M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10",logout:"M10 4H4v16h6 M10 
 }
 const icon=(name:string)=>`<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`
 const brand=`<div class="brand"><svg viewBox="0 0 36 40" aria-hidden="true"><path fill="#9281ff" d="M18 1L34 7v12q0 12-16 20Q2 31 2 19V7Z"/><path fill="#5845ce" d="M18 7L29 11v8q0 9-11 14Q7 28 7 19v-8Z"/><path fill="none" stroke="white" stroke-width="3" d="M11 19l5 5 9-11"/></svg><b>AgentTrust<span> OS</span></b></div>`
-const esc=(v:unknown)=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")
+const esc=(v:unknown)=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")
 const btn=(id:string,text:string,cls="")=>`<button type="button" data-do="${esc(id)}" class="${cls}">${text}</button>`
 const labels:Record<Decision,string>={allow:"Allowed",deny:"Blocked",review:"Review"}
 const reasons:Record<string,string>={human_required:"Human approval required",missing_scope:"Missing tool scope",policy_block:"Blocked by policy",in_scope:"Within scope",revoked:"Agent revoked",expired:"Agent expired",approved:"Approved by operator",rejected:"Rejected by operator",review_expired:"Review expired",policy_changed:"Policy changed",unknown_target:"Unknown tool or resource"}
@@ -40,10 +40,14 @@ const due=(e:Entry)=>e.deadline!>s.now?Math.ceil((e.deadline!-s.now)/60)+" min l
 const dl=(data:Record<string,unknown>)=>"<dl>"+Object.entries(data).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")+"</dl>"
 const empty=(t:string)=>`<div class="empty">${t}</div>`
 async function api<T>(path:string,data:unknown={}):Promise<T>{
- const r=await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+key},body:JSON.stringify(data)})
- const body=await r.json()
- if(!r.ok) throw Error(body.error)
- return body
+ const headers:Record<string,string>={"Content-Type":"application/json"}
+ if(key)headers.Authorization="Bearer "+key
+ const r=await fetch("/api/"+path,{method:"POST",headers,body:JSON.stringify(data)})
+ let body:Record<string,unknown>|null=null
+ try{body=await r.json()}catch{body=null}
+ if(!r.ok) throw Error(typeof body?.error==="string"?body.error:`Request failed (${r.status})`)
+ if(body===null) throw Error("Invalid server response")
+ return body as T
 }
 function message(text:string){
  if(dialog.open){$("feedback").textContent=text;return}
@@ -106,10 +110,10 @@ const tools=()=>Object.keys(s.rules)
 function content(){
  switch(page){
  case "Agents":return `<div class="grid">${s.agents.map(a=>`<div class="card">${person(a.id,a.id)}${tag(active(a)?"allow":"neutral",active(a)?"Active":a.active?"Expired":"Revoked")}<p class="sub">Tool scopes</p>${a.scopes.map(i=>"<code>"+esc(i)+"</code>").join("")}<hr><small>Expires ${when(a.expires)}</small>${active(a)?`<div class="space">${btn("revoke:"+a.id,"Revoke access","danger")}</div>`:""}</div>`).join("")||empty("Register your first agent.")}</div>`
- case "Policies":return `<article><div class="row"><h2>Tool access</h2>${tag("neutral","Revision "+s.revision)}</div>${table(["Tool","Resources","Minimum control","Current rule",""],tools().map((t,i)=>[`<code>${t}</code>`,["Runbook, handbook","Billing, incident","Daily, weekly"][i],i?"Human approval":"Scope check",tag(s.rules[t]),btn("policy:"+t,"Edit rule")]))}</article><article class="panel space"><h2>Enforcement order</h2><p>1. Check the agent’s status, expiry, resource and tool scope.</p><p>2. Block unknown targets and denied tools. A rule cannot add a missing scope.</p><p>3. Require a single-use human approval for tickets and exports. A policy update invalidates outstanding approvals.</p></article>`
- case "Approvals":return `<article><div class="row"><h2>Open requests</h2>${tag("review",s.pending.length+" open")}</div>${table(["Request","Agent","Tool","Resource","Window",""],s.pending.map(e=>["#"+e.seq,person(e.agent),`<code>${e.tool}</code>`,esc(e.resource),tag(e.deadline!<=s.now?"deny":"review",due(e)),btn("review:"+e.seq,"Review")]))}</article>`
+ case "Policies":return `<article><div class="row"><h2>Tool access</h2>${tag("neutral","Revision "+s.revision)}</div>${table(["Tool","Resources","Minimum control","Current rule",""],tools().map((t,i)=>[`<code>${esc(t)}</code>`,["Runbook, handbook","Billing, incident","Daily, weekly"][i],i?"Human approval":"Scope check",tag(s.rules[t]),btn("policy:"+t,"Edit rule")]))}</article><article class="panel space"><h2>Enforcement order</h2><p>1. Check the agent’s status, expiry, resource and tool scope.</p><p>2. Block unknown targets and denied tools. A rule cannot add a missing scope.</p><p>3. Require a single-use human approval for tickets and exports. A policy update invalidates outstanding approvals.</p></article>`
+ case "Approvals":return `<article><div class="row"><h2>Open requests</h2>${tag("review",s.pending.length+" open")}</div>${table(["Request","Agent","Tool","Resource","Window",""],s.pending.map(e=>["#"+esc(e.seq),person(e.agent),`<code>${esc(e.tool)}</code>`,esc(e.resource),tag(e.deadline!<=s.now?"deny":"review",due(e)),btn("review:"+e.seq,"Review")]))}</article>`
  case "Audit trail":return `<article><div class="row"><h2>Evidence ledger</h2><div class="actions">${btn("verify",icon("Policies")+"Verify ledger")}<input id="query" type="search" aria-label="Search evidence" placeholder="Search agent, tool or ID" value="${esc(query)}"><select id="filter" aria-label="Event filter">${opts(["all","allow","review","deny","call","resolution","register","revoke","policy"],filter)}</select></div></div><div id="rows"></div></article>`
- case "Simulator":return `<div class="split"><article class="panel"><h2>Simulate a tool request</h2><p>Evaluate current scopes and rules. No tool runs and no approval is created.</p><label for="subject">Agent</label><select id="subject">${s.agents.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select><label for="tool">Tool</label><select id="tool">${opts(tools())}</select><label for="resource">Resource</label><select id="resource"></select><div class="space">${btn("simulate","Evaluate request","primary")}</div></article><article class="panel"><h2>Policy decision</h2><div id="result" aria-live="polite">${empty("Run a simulation to see the decision.")}</div></article></div>`
+ case "Simulator":return `<div class="split"><article class="panel"><h2>Simulate a tool request</h2><p>Evaluate current scopes and rules. No tool runs and no approval is created.</p><label for="subject">Agent</label><select id="subject">${s.agents.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("")}</select><label for="tool">Tool</label><select id="tool">${opts(tools())}</select><label for="resource">Resource</label><select id="resource"></select><div class="space">${btn("simulate","Evaluate request","primary")}</div></article><article class="panel"><h2>Policy decision</h2><div id="result" aria-live="polite">${empty("Run a simulation to see the decision.")}</div></article></div>`
  default:return overview()
  }
 }
@@ -146,7 +150,7 @@ async function action(id:string){
  if(cmd==="go"){page=arg;query="";filter="all";limit=30;render();window.scrollTo(0,0);return}
  if(cmd==="verify"){
   const check=await api<{head:string,events:number}>("verify")
-  modal("Ledger verified",`<p>All ${check.events} records match the stored checksum chain.</p><div class="soft space mono">${esc(check.head)}</div><p>Save the current head independently to compare evidence later. This check trusts the database administrator.</p>`)
+  modal("Ledger verified",`<p>All ${esc(check.events)} records match the stored checksum chain.</p><div class="soft space mono">${esc(check.head)}</div><p>Save the current head independently to compare evidence later. This check trusts the database administrator.</p>`)
   return
  }
  if(cmd==="refresh"){await sync();message("Updated "+shortTime(s.now));return}
@@ -163,11 +167,14 @@ async function action(id:string){
  if(cmd==="revoke"){modal("Revoke access",`<p>All future actions for ${esc(nameOf(arg))} will be denied. This cannot be undone.</p><div class="space">${btn("confirm:"+arg,"Revoke agent","danger")}</div>`);return}
  if(cmd==="policy"){modal("Edit policy",`<p>${esc(arg)} · Revision ${s.revision}</p><label for="rule">Required decision</label><select id="rule">${opts(arg==="catalog.read"?["allow","review","deny"]:["review","deny"],s.rules[arg])}</select><p>Saving a revision invalidates all pending approvals.</p><div class="space">${btn("save:"+arg,"Save revision","primary")}</div>`);return}
  if(cmd==="review"){
-  const e=s.pending.find(x=>x.seq===Number(arg))!
-  modal("Review request",`<p>One-time authorization · ${due(e)}</p>${describe(e)}<p>Only the displayed fixture can run. The gateway rechecks access before execution.</p><div class="actions space">${btn("reject:"+arg,"Reject","danger")}${e.deadline!>s.now&&e.revision===s.revision&&active(findAgent(e.agent)!)?btn("approve:"+arg,"Approve once","primary"):"<small>Approval unavailable</small>"}</div>`);return
+  const e=s.pending.find(x=>x.seq===Number(arg))
+  if(!e){message("Request is no longer pending.");return sync()}
+  const ag=findAgent(e.agent)
+  modal("Review request",`<p>One-time authorization · ${due(e)}</p>${describe(e)}<p>Only the displayed fixture can run. The gateway rechecks access before execution.</p><div class="actions space">${btn("reject:"+arg,"Reject","danger")}${ag&&e.deadline!>s.now&&e.revision===s.revision&&active(ag)?btn("approve:"+arg,"Approve once","primary"):"<small>Approval unavailable</small>"}</div>`);return
  }
  if(cmd==="inspect"){
-  const e=s.events.find(x=>x.seq===Number(arg))!
+  const e=s.events.find(x=>x.seq===Number(arg))
+  if(!e){message("Event not found in current snapshot.");return}
   modal("Event evidence",`<p>${esc(e.kind)} · ${e.decision?tag(e.decision):"Operator change"}</p>${describe(e)}${e.kind==="call"?btn("replay:"+arg,"Replay with current policy","primary"):""}<div id="comparison"></div>`);return
  }
  if(cmd==="replay"||cmd==="simulate"){

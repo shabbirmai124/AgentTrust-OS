@@ -1,0 +1,5 @@
+{
+  "name": "AgentTrust OS",
+  "description": "Scoped tool execution, human approval queue, policy simulation, and tamper-evident audit ledger for AI agents.",
+  "requestFramePermissions": []
+}

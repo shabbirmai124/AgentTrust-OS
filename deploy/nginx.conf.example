@@ -1,0 +1,41 @@
+# Include inside http {}. Replace hostname and TLS certificate paths.
+# Gateway and reverse proxy must run on the same trusted host.
+limit_req_zone $binary_remote_addr zone=agenttrust_api:10m rate=10r/s;
+limit_conn_zone $binary_remote_addr zone=agenttrust_conn:10m;
+server {
+    listen 443 ssl;
+    server_name trust.example.com;
+    ssl_certificate /etc/ssl/agenttrust/fullchain.pem;
+    ssl_certificate_key /etc/ssl/agenttrust/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    server_tokens off;
+    client_max_body_size 4k;
+    client_body_timeout 5s;
+    client_header_timeout 5s;
+    keepalive_timeout 10s;
+    limit_conn agenttrust_conn 8;
+    limit_req_status 429;
+    limit_conn_status 429;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    # Keep health endpoints internal. Authenticate access to the whole host at
+    # a VPN or identity-aware edge before enabling public DNS or ingress.
+    location ~ ^/(healthz|readyz)$ { return 404; }
+    location / {
+        limit_req zone=agenttrust_api burst=20 nodelay;
+        proxy_http_version 1.1;
+        proxy_set_header Host 127.0.0.1:8741;
+        proxy_set_header Connection "";
+        proxy_set_header Upgrade "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Forwarded-Proto "";
+        proxy_request_buffering on;
+        proxy_buffering off;
+        proxy_connect_timeout 3s;
+        proxy_send_timeout 5s;
+        proxy_read_timeout 35s;
+        # Avoid logging credentials or model-provided query strings.
+        access_log off;
+        proxy_pass http://127.0.0.1:8741;
+    }
+}

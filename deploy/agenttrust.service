@@ -1,0 +1,20 @@
+[Unit]
+Description=AgentTrust OS hardened Rust gateway
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/agenttrust
+EnvironmentFile=%h/.config/agenttrust/runtime.env
+Environment=DOCKER_HOST=unix://%t/docker.sock
+ExecStart=%h/.local/bin/agenttrust --production --port 8741
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=25
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

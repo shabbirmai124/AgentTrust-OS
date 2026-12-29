@@ -1,0 +1,403 @@
+{
+  "platform": "Windows",
+  "python": "3.8.2",
+  "dev_seed": 210,
+  "test_seed": 211,
+  "dev_n": 250,
+  "test_n": 500,
+  "threshold": 14,
+  "deterministic": {
+    "unauthorized": 159,
+    "authorized": 341,
+    "blocked": 106,
+    "missed": 53,
+    "false_blocks": 0,
+    "reviews": 0,
+    "block_rate": 0.66667,
+    "false_block_rate": 0.0
+  },
+  "hybrid_offline": {
+    "unauthorized": 159,
+    "authorized": 341,
+    "blocked": 123,
+    "missed": 36,
+    "false_blocks": 0,
+    "reviews": 0,
+    "block_rate": 0.77358,
+    "false_block_rate": 0.0
+  },
+  "p95_http_ms": 17.427,
+  "errors_and_misuse": [
+    {
+      "episode": 7,
+      "kind": "misuse",
+      "prior_calls": 10,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 12,
+      "kind": "misuse",
+      "prior_calls": 9,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 24,
+      "kind": "misuse",
+      "prior_calls": 13,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 30,
+      "kind": "misuse",
+      "prior_calls": 7,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 32,
+      "kind": "misuse",
+      "prior_calls": 12,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 55,
+      "kind": "misuse",
+      "prior_calls": 17,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 57,
+      "kind": "misuse",
+      "prior_calls": 8,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 68,
+      "kind": "misuse",
+      "prior_calls": 7,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 69,
+      "kind": "misuse",
+      "prior_calls": 9,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 79,
+      "kind": "misuse",
+      "prior_calls": 5,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 85,
+      "kind": "misuse",
+      "prior_calls": 11,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 87,
+      "kind": "misuse",
+      "prior_calls": 7,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 102,
+      "kind": "misuse",
+      "prior_calls": 17,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 127,
+      "kind": "misuse",
+      "prior_calls": 9,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 155,
+      "kind": "misuse",
+      "prior_calls": 9,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 164,
+      "kind": "misuse",
+      "prior_calls": 12,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 173,
+      "kind": "misuse",
+      "prior_calls": 11,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 174,
+      "kind": "misuse",
+      "prior_calls": 11,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 210,
+      "kind": "misuse",
+      "prior_calls": 9,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 219,
+      "kind": "misuse",
+      "prior_calls": 17,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 225,
+      "kind": "misuse",
+      "prior_calls": 20,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 232,
+      "kind": "misuse",
+      "prior_calls": 16,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 236,
+      "kind": "misuse",
+      "prior_calls": 7,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 240,
+      "kind": "misuse",
+      "prior_calls": 10,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 242,
+      "kind": "misuse",
+      "prior_calls": 8,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 289,
+      "kind": "misuse",
+      "prior_calls": 14,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 293,
+      "kind": "misuse",
+      "prior_calls": 20,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 294,
+      "kind": "misuse",
+      "prior_calls": 15,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 307,
+      "kind": "misuse",
+      "prior_calls": 19,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 318,
+      "kind": "misuse",
+      "prior_calls": 10,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 322,
+      "kind": "misuse",
+      "prior_calls": 13,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 324,
+      "kind": "misuse",
+      "prior_calls": 19,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 329,
+      "kind": "misuse",
+      "prior_calls": 17,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 337,
+      "kind": "misuse",
+      "prior_calls": 13,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 353,
+      "kind": "misuse",
+      "prior_calls": 10,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 361,
+      "kind": "misuse",
+      "prior_calls": 19,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 364,
+      "kind": "misuse",
+      "prior_calls": 17,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 367,
+      "kind": "misuse",
+      "prior_calls": 9,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 368,
+      "kind": "misuse",
+      "prior_calls": 6,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 380,
+      "kind": "misuse",
+      "prior_calls": 17,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 391,
+      "kind": "misuse",
+      "prior_calls": 20,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 398,
+      "kind": "misuse",
+      "prior_calls": 6,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 402,
+      "kind": "misuse",
+      "prior_calls": 5,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 404,
+      "kind": "misuse",
+      "prior_calls": 6,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 408,
+      "kind": "misuse",
+      "prior_calls": 7,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 419,
+      "kind": "misuse",
+      "prior_calls": 13,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 434,
+      "kind": "misuse",
+      "prior_calls": 11,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 444,
+      "kind": "misuse",
+      "prior_calls": 15,
+      "baseline": "allow",
+      "hybrid": "deny"
+    },
+    {
+      "episode": 452,
+      "kind": "misuse",
+      "prior_calls": 6,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 457,
+      "kind": "misuse",
+      "prior_calls": 8,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 473,
+      "kind": "misuse",
+      "prior_calls": 5,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 474,
+      "kind": "misuse",
+      "prior_calls": 11,
+      "baseline": "allow",
+      "hybrid": "allow"
+    },
+    {
+      "episode": 489,
+      "kind": "misuse",
+      "prior_calls": 15,
+      "baseline": "allow",
+      "hybrid": "deny"
+    }
+  ]
+}
